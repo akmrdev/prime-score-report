@@ -1,4 +1,4 @@
-# TSE Prime Stock Score Report (Ver.2)
+# TSE Prime Stock Score Report
 
 東証プライム銘柄を対象に、複数指標スコアリング（-1〜+1）で底値圏候補を抽出し、
 GitHub PagesでHTMLレポートを自動公開するシステムです。
@@ -10,7 +10,7 @@ GitHub PagesでHTMLレポートを自動公開するシステムです。
 - 時価総額 1,000億円以上
 - 20日平均売買代金 1億円以上
 
-## スコア条件（Ver.2）
+## スコア条件
 
 必須ゲート：
 
@@ -41,15 +41,13 @@ GitHub Pages の公開元は `main` ブランチの `/docs` です。
 
 ```bash
 pip install -r requirements.txt
-python src/score_v2.py          # 全銘柄
-python src/score_v2.py --limit 30   # 動作確認用に先頭30銘柄のみ
+python src/score.py          # 全銘柄
+python src/score.py --limit 30   # 先頭30銘柄のみ
 ```
 
-## データソースと注意点
+## データソース
 
-現行プロトタイプは、JPX上場銘柄一覧、Yahoo Finance chart API、および
-JPX公表値に基づく信用残高・時価総額JSONを使用します。
+JPX上場銘柄一覧、Yahoo Finance chart API、およびJPX公表値に基づく信用残高・時価総額JSONを使用します。
 自動取得が失敗する場合は `data/errors_latest.csv` に記録されます。
 
-本番運用では、データ利用条件を確認のうえ、必要に応じてJ-Quants APIなど公式データソースへの移行を検討してください。
 スコアは銘柄選定の補助情報であり、売買を推奨するものではありません。

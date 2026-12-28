@@ -1,7 +1,7 @@
 {
   "universe_after_filters": 603,
   "errors": 262,
-  "median_final_v2": 0.20359325088749275,
+  "median_score": 0.20359325088749275,
   "gate_pass": 119,
   "buy_candidates": 50
 }

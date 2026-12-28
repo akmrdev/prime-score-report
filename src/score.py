@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TSE Prime stock scoring report (Ver.2).
+"""TSE Prime stock scoring report.
 
 Universe: TSE Prime domestic stocks, price 1,000-4,500 JPY,
 market cap >= 100B JPY, 20-day avg turnover >= 100M JPY.
@@ -207,7 +207,7 @@ def write_html(df, path):
     def fmt_ym(x): return '' if pd.isna(x) else f"{x/1e6:,.0f}"
     cols = [('code', 'コード', 'str'), ('name', '銘柄名', 'str'), ('sector33', '業種', 'str'),
             ('size', '規模', 'str'), ('price', '株価', 'num'), ('mcap_oku', '時価総額(億円)', 'num'),
-            ('final_v2', '最終スコアv2', 'num'), ('final_v2_raw', '補正前v2', 'num'),
+            ('score', '最終スコア', 'num'),
             ('x_loc', '下落位置', 'num'), ('dd_excess', '業種比下落', 'pct'), ('x_con', '値幅縮小', 'num'),
             ('x_exp', '反転拡大', 'num'), ('x_rs', 'TOPIX相対力', 'num'), ('x_vol', '出来高', 'num'),
             ('x_credit', '信用分解', 'num'), ('x_ma', 'MA乖離', 'num'),
@@ -234,7 +234,7 @@ def write_html(df, path):
                 dv = str(v); disp = str(v)
             cells.append(f'<td data-v="{html.escape(str(dv), quote=True)}">{html.escape(str(disp))}</td>')
         rows_html.append('<tr>' + ''.join(cells) + '</tr>')
-    doc = f'''<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>スコアVer.2 一覧（時価総額1000億円以上）</title><style>body{{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;margin:16px;color:#111827;background:#f9fafb}}h1{{font-size:20px;margin:0 0 4px}}.meta{{color:#6b7280;font-size:13px;margin-bottom:12px}}.controls{{margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}}input[type=search],select{{padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;background:#fff}}button{{padding:8px 12px;border:1px solid #d1d5db;border-radius:8px;background:#fff;cursor:pointer}}table{{border-collapse:collapse;width:100%;background:#fff;font-size:13px}}th{{position:sticky;top:0;background:#111827;color:#fff;padding:8px 10px;text-align:left;cursor:pointer;white-space:nowrap;z-index:1}}td{{padding:6px 10px;border-bottom:1px solid #e5e7eb;white-space:nowrap}}tr:hover td{{background:#f3f4f6}}th .arrow{{font-size:10px;margin-left:4px}}.wrap{{overflow:auto;max-height:82vh;border:1px solid #e5e7eb;border-radius:10px}}</style></head><body><h1>スコアVer.2 一覧（東証プライム・株価1000〜4500円・時価総額1000億円以上）</h1><div class="meta">全{len(df)}銘柄／列見出しクリックで並び替え／初期表示は購入候補のみ</div><div class="controls"><input id="q" type="search" placeholder="銘柄名・コード・業種で検索"><select id="fmode"><option value="all">すべて</option><option value="gate">ゲート○のみ</option><option value="buy" selected>購入候補のみ</option></select><button onclick="resetSort()">スコア順に戻す</button><span id="count"></span></div><div class="wrap"><table id="t"><thead><tr>{headers}</tr></thead><tbody>{''.join(rows_html)}</tbody></table></div><script>const table=document.getElementById('t');const tbody=table.querySelector('tbody');const rows=[...tbody.querySelectorAll('tr')];const orig=[...rows];const GI={gi},BI={bi};function isNum(s){{return s!==''&&!isNaN(parseFloat(s));}}function sortCol(idx,type,dir){{rows.sort((a,b)=>{{const av=a.children[idx].dataset.v,bv=b.children[idx].dataset.v;let cmp=(type==='num'||type==='pct'||type==='ym')&&isNum(av)&&isNum(bv)?parseFloat(av)-parseFloat(bv):String(av).localeCompare(String(bv),'ja');return cmp*dir;}});rows.forEach(r=>tbody.appendChild(r));document.querySelectorAll('th .arrow').forEach((s,i)=>s.textContent=(i===idx?(dir===1?'▲':'▼'):''));}}let cur=-1,dir=-1;document.querySelectorAll('th').forEach((th,i)=>{{th.addEventListener('click',()=>{{if(cur===i)dir*=-1;else{{cur=i;dir=-1;}}sortCol(i,th.dataset.type||'str',dir);}});}});function resetSort(){{orig.forEach(r=>tbody.appendChild(r));cur=-1;document.querySelectorAll('th .arrow').forEach(s=>s.textContent='');applyFilter();}}function modeOk(r){{const m=document.getElementById('fmode').value;if(m==='gate')return r.children[GI].dataset.v==='True';if(m==='buy')return r.children[BI].dataset.v==='True';return true;}}function applyFilter(){{const q=document.getElementById('q').value.trim();let n=0;rows.forEach(r=>{{const show=modeOk(r)&&(!q||r.textContent.includes(q));r.style.display=show?'':'none';if(show)n++;}});document.getElementById('count').textContent=n+'件';}}document.getElementById('q').addEventListener('input',applyFilter);document.getElementById('fmode').addEventListener('change',applyFilter);applyFilter();</script></body></html>'''
+    doc = f'''<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>東証プライム スコア一覧</title><style>body{{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;margin:16px;color:#111827;background:#f9fafb}}h1{{font-size:20px;margin:0 0 4px}}.meta{{color:#6b7280;font-size:13px;margin-bottom:12px}}.controls{{margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}}input[type=search],select{{padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;background:#fff}}button{{padding:8px 12px;border:1px solid #d1d5db;border-radius:8px;background:#fff;cursor:pointer}}table{{border-collapse:collapse;width:100%;background:#fff;font-size:13px}}th{{position:sticky;top:0;background:#111827;color:#fff;padding:8px 10px;text-align:left;cursor:pointer;white-space:nowrap;z-index:1}}td{{padding:6px 10px;border-bottom:1px solid #e5e7eb;white-space:nowrap}}tr:hover td{{background:#f3f4f6}}th .arrow{{font-size:10px;margin-left:4px}}.wrap{{overflow:auto;max-height:82vh;border:1px solid #e5e7eb;border-radius:10px}}</style></head><body><h1>東証プライム スコア一覧（株価1000〜4500円・時価総額1000億円以上）</h1><div class="meta">全{len(df)}銘柄／列見出しクリックで並び替え／初期表示は購入候補のみ</div><div class="controls"><input id="q" type="search" placeholder="銘柄名・コード・業種で検索"><select id="fmode"><option value="all">すべて</option><option value="gate">ゲート○のみ</option><option value="buy" selected>購入候補のみ</option></select><button onclick="resetSort()">スコア順に戻す</button><span id="count"></span></div><div class="wrap"><table id="t"><thead><tr>{headers}</tr></thead><tbody>{''.join(rows_html)}</tbody></table></div><script>const table=document.getElementById('t');const tbody=table.querySelector('tbody');const rows=[...tbody.querySelectorAll('tr')];const orig=[...rows];const GI={gi},BI={bi};function isNum(s){{return s!==''&&!isNaN(parseFloat(s));}}function sortCol(idx,type,dir){{rows.sort((a,b)=>{{const av=a.children[idx].dataset.v,bv=b.children[idx].dataset.v;let cmp=(type==='num'||type==='pct'||type==='ym')&&isNum(av)&&isNum(bv)?parseFloat(av)-parseFloat(bv):String(av).localeCompare(String(bv),'ja');return cmp*dir;}});rows.forEach(r=>tbody.appendChild(r));document.querySelectorAll('th .arrow').forEach((s,i)=>s.textContent=(i===idx?(dir===1?'▲':'▼'):''));}}let cur=-1,dir=-1;document.querySelectorAll('th').forEach((th,i)=>{{th.addEventListener('click',()=>{{if(cur===i)dir*=-1;else{{cur=i;dir=-1;}}sortCol(i,th.dataset.type||'str',dir);}});}});function resetSort(){{orig.forEach(r=>tbody.appendChild(r));cur=-1;document.querySelectorAll('th .arrow').forEach(s=>s.textContent='');applyFilter();}}function modeOk(r){{const m=document.getElementById('fmode').value;if(m==='gate')return r.children[GI].dataset.v==='True';if(m==='buy')return r.children[BI].dataset.v==='True';return true;}}function applyFilter(){{const q=document.getElementById('q').value.trim();let n=0;rows.forEach(r=>{{const show=modeOk(r)&&(!q||r.textContent.includes(q));r.style.display=show?'':'none';if(show)n++;}});document.getElementById('count').textContent=n+'件';}}document.getElementById('q').addEventListener('input',applyFilter);document.getElementById('fmode').addEventListener('change',applyFilter);applyFilter();</script></body></html>'''
     path.write_text(doc, encoding='utf-8')
 
 
@@ -281,13 +281,14 @@ def main():
                              [0.30, 0.70, 1.00, 0.50, 0.0, -0.50, -1.00])
     raw['gate_loc'] = (raw['dd252'] <= -0.15) & (raw['dd_excess'] <= -0.05)
     raw['gate'] = raw['gate_loc'] & (raw['atr_ratio'] <= 0.9) & (~raw['lower_low5'])
-    raw['final_v2_raw'] = (0.20 * raw['x_loc'] + 0.15 * raw['x_con'] + 0.20 * raw['x_exp']
+    raw['_raw_score'] = (0.20 * raw['x_loc'] + 0.15 * raw['x_con'] + 0.20 * raw['x_exp']
                            + 0.05 * raw['x_rs'] + 0.15 * raw['x_vol'] + 0.15 * raw['x_credit'] + 0.10 * raw['x_ma'])
-    overall_med = raw['final_v2_raw'].median()
-    sector_med_final = raw.groupby('sector33')['final_v2_raw'].transform('median')
-    raw['final_v2'] = np.clip(raw['final_v2_raw'] - 0.5 * (sector_med_final - overall_med), -1, 1)
-    raw['buy_candidate'] = raw['gate'] & (raw['x_exp'] > 0) & (raw['final_v2'] >= 0.40)
-    raw = raw.sort_values('final_v2', ascending=False).reset_index(drop=True)
+    overall_med = raw['_raw_score'].median()
+    sector_med_final = raw.groupby('sector33')['_raw_score'].transform('median')
+    raw['score'] = np.clip(raw['_raw_score'] - 0.5 * (sector_med_final - overall_med), -1, 1)
+    raw['buy_candidate'] = raw['gate'] & (raw['x_exp'] > 0) & (raw['score'] >= 0.40)
+    raw = raw.sort_values('score', ascending=False).reset_index(drop=True)
+    raw = raw.drop(columns=['_raw_score', 'sector_med_dd', 'gate_loc'], errors='ignore')
 
     data_dir = ROOT / 'data'; docs_dir = ROOT / 'docs'
     data_dir.mkdir(parents=True, exist_ok=True); docs_dir.mkdir(parents=True, exist_ok=True)
@@ -301,7 +302,7 @@ def main():
 
     summary = {
         'universe_after_filters': int(len(raw)), 'errors': int(len(errors)),
-        'median_final_v2': float(raw['final_v2'].median()),
+        'median_score': float(raw['score'].median()),
         'gate_pass': int(raw['gate'].sum()), 'buy_candidates': int(raw['buy_candidate'].sum()),
     }
     (data_dir / 'summary_latest.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding='utf-8')
