@@ -1,9 +1,9 @@
 {
-  "universe_after_filters": 603,
-  "errors": 262,
+  "universe_after_filters": 609,
+  "errors": 256,
   "data_date": "2026-12-28",
-  "updated_at": "2026-12-28T23:20:59.207794+09:00",
-  "median_score": 0.20359325088749275,
-  "gate_pass": 119,
-  "buy_candidates": 50
+  "updated_at": "2026-12-30T00:53:24.655316+09:00",
+  "median_score": 0.22276514243631557,
+  "gate_pass": 131,
+  "buy_candidates": 56
 }
